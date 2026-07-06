@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .calculator h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .display-container {
+            margin-bottom: 25px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .display {
+            width: 100%;
+            padding: 20px;
+            font-size: 32px;
+            font-weight: 600;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: right;
+            color: #333;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .display:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #f0f0f0;
+            color: #333;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-operator {
+            background: #667eea;
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-operator:hover {
+            background: #5568d3;
+        }
+
+        .btn-function {
+            background: #ff6b6b;
+            color: white;
+            font-weight: 700;
+        }
+
+        .btn-function:hover {
+            background: #ee5a52;
+        }
+
+        .btn-equals {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 700;
+            grid-column: span 1;
+            font-size: 24px;
+        }
+
+        .btn-equals:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        .result-info {
+            text-align: right;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .expression {
+            color: #999;
+            font-size: 14px;
+            min-height: 20px;
+            margin: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 20px;
+                max-width: 100%;
+            }
+            
+            .calculator h1 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+            
+            .display {
+                font-size: 28px;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 16px;
+                font-size: 16px;
+            }
+            
+            .buttons-container {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="calculator">
+            <h1>🧮 Calculator</h1>
+            
+            <div class="display-container">
+                <input type="text" id="display" class="display" placeholder="0" readonly>
+            </div>
+            
+            <div class="buttons-container">
+                <!-- Row 1: Clear and Delete -->
+                <button class="btn btn-function" onclick="clearDisplay()">C</button>
+                <button class="btn btn-function" onclick="deleteLast()">DEL</button>
+                <button class="btn btn-function" onclick="appendOperator('%')">%</button>
+                <button class="btn btn-operator" onclick="appendOperator('/')">÷</button>
+                
+                <!-- Row 2: 7, 8, 9 -->
+                <button class="btn" onclick="appendNumber('7')">7</button>
+                <button class="btn" onclick="appendNumber('8')">8</button>
+                <button class="btn" onclick="appendNumber('9')">9</button>
+                <button class="btn btn-operator" onclick="appendOperator('*')">×</button>
+                
+                <!-- Row 3: 4, 5, 6 -->
+                <button class="btn" onclick="appendNumber('4')">4</button>
+                <button class="btn" onclick="appendNumber('5')">5</button>
+                <button class="btn" onclick="appendNumber('6')">6</button>
+                <button class="btn btn-operator" onclick="appendOperator('-')">−</button>
+                
+                <!-- Row 4: 1, 2, 3 -->
+                <button class="btn" onclick="appendNumber('1')">1</button>
+                <button class="btn" onclick="appendNumber('2')">2</button>
+                <button class="btn" onclick="appendNumber('3')">3</button>
+                <button class="btn btn-operator" onclick="appendOperator('+')">+</button>
+                
+                <!-- Row 5: 0, Decimal, Equals -->
+                <button class="btn btn-zero" onclick="appendNumber('0')">0</button>
+                <button class="btn" onclick="appendNumber('.')">.</button>
+                <button class="btn btn-equals" onclick="calculate()">=</button>
+            </div>
+            
+            <div class="result-info">
+                <p id="expression" class="expression"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Calculator Logic
+        let display = document.getElementById('display');
+        let expression = document.getElementById('expression');
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = null;
+        let shouldResetDisplay = false;
+
+        function add(a, b) {
+            return a + b;
+        }
+
+        function subtract(a, b) {
+            return a - b;
+        }
+
+        function multiply(a, b) {
+            return a * b;
+        }
+
+        function divide(a, b) {
+            if (b === 0) {
+                return "Error: Division by zero";
+            }
+            return a / b;
+        }
+
+        function modulo(a, b) {
+            if (b === 0) {
+                return "Error: Modulo by zero";
+            }
+            return a % b;
+        }
+
+        function power(a, b) {
+            return Math.pow(a, b);
+        }
+
+        function appendNumber(num) {
+            if (shouldResetDisplay) {
+                currentInput = num;
+                shouldResetDisplay = false;
+            } else {
+                if (currentInput === '0' && num !== '.') {
+                    currentInput = num;
+                } else if (num === '.' && currentInput.includes('.')) {
+                    return; // Prevent multiple decimals
+                } else {
+                    currentInput += num;
+                }
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (operator !== null && !shouldResetDisplay) {
+                calculate();
+            }
+            
+            previousInput = currentInput;
+            operator = op;
+            shouldResetDisplay = true;
+            updateExpression();
+        }
+
+        function calculate() {
+            if (operator === null || shouldResetDisplay) {
+                return;
+            }
+            
+            let result;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            
+            switch (operator) {
+                case '+':
+                    result = add(prev, current);
+                    break;
+                case '-':
+                    result = subtract(prev, current);
+                    break;
+                case '*':
+                    result = multiply(prev, current);
+                    break;
+                case '/':
+                    result = divide(prev, current);
+                    if (result === "Error: Division by zero") {
+                        expression.textContent = result;
+                        clearAfterError();
+                        return;
+                    }
+                    break;
+                case '%':
+                    result = modulo(prev, current);
+                    if (result === "Error: Modulo by zero") {
+                        expression.textContent = result;
+                        clearAfterError();
+                        return;
+                    }
+                    break;
+                case '**':
+                    result = power(prev, current);
+                    break;
+                default:
+                    return;
+            }
+            
+            // Round to avoid floating point errors
+            result = Math.round(result * 100000000) / 100000000;
+            
+            currentInput = result.toString();
+            operator = null;
+            previousInput = '';
+            shouldResetDisplay = true;
+            updateDisplay();
+            expression.textContent = '';
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operator = null;
+            shouldResetDisplay = false;
+            updateDisplay();
+            expression.textContent = '';
+        }
+
+        function clearAfterError() {
+            // keep the error visible for a moment then reset
+            setTimeout(() => {
+                clearDisplay();
+            }, 1200);
+        }
+
+        function deleteLast() {
+            if (currentInput !== '0') {
+                currentInput = currentInput.slice(0, -1) || '0';
+            }
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            display.value = currentInput;
+        }
+
+        function updateExpression() {
+            if (operator) {
+                let opSymbol = operator;
+                if (operator === '*') opSymbol = '×';
+                if (operator === '/') opSymbol = '÷';
+                if (operator === '-') opSymbol = '−';
+                
+                expression.textContent = `${previousInput} ${opSymbol}`;
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                appendNumber(e.key);
+            } else if (e.key === '.') {
+                appendNumber('.');
+            } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                e.preventDefault();
+                appendOperator(e.key);
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calculate();
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                deleteLast();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                clearDisplay();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
